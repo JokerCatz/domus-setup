@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Gateway 設定</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 0 auto; padding: 1rem; }
+  label { display: block; margin: .8rem 0 .2rem; }
+  input[type=text], input[type=password], textarea, button { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; }
+  input[type=checkbox] { margin-right: .5rem; }
+  fieldset { border: 0; padding: 0; margin: 0; } fieldset:disabled { opacity: .4; }
+  button { margin-top: .5rem; }
+  #result { margin-top: 1rem; min-height: 1.5em; } .good { color: #1a7f37; } .bad { color: #c2410c; }
+</style>
+</head>
+<body>
+<h1>Gateway 設定</h1>
+<p>三顆燈藍、藍、橘呼吸表示 gateway 正在等設定。用 Android 的 Chrome 開這一頁。</p>
+<form id="form" autocomplete="off">
+  <label for="setup">core 給的設定字串（DGW1.…）</label>
+  <textarea id="setup" rows="4" required></textarea>
+
+  <label for="key">ESP-NOW 金鑰（所有節點共用）</label>
+  <input id="key" type="text" spellcheck="false" autocapitalize="off" required>
+  <button type="button" id="gen">產生新金鑰</button>
+
+  <label for="name">名稱</label>
+  <input id="name" type="text" value="gw-main" autocapitalize="off" required>
+  <label for="chan">ESP-NOW 頻道（1–13）</label>
+  <input id="chan" type="text" inputmode="numeric" value="1" required>
+
+  <label><input id="dhcp" type="checkbox">自動取得位址（DHCP）</label>
+  <fieldset id="fixed">
+    <label for="ip">IP</label><input id="ip" type="text" inputmode="decimal">
+    <label for="mask">遮罩</label><input id="mask" type="text" inputmode="decimal" value="255.255.255.0">
+    <label for="router">路由</label><input id="router" type="text" inputmode="decimal">
+  </fieldset>
+
+  <button id="send">連線並寫入</button>
+</form>
+<p id="result" role="status"></p>
+<script type="module" src="page.mjs"></script>
+</body>
+</html>
