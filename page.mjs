@@ -14,7 +14,7 @@ $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
   let doc;
   try {
-    doc = buildConfig(Object.fromEntries(['setup', 'key', 'name', 'chan', 'ip', 'mask', 'router']
+    doc = buildConfig(Object.fromEntries(['url', 'key', 'name', 'chan', 'ip', 'mask', 'router']
       .map((id) => [id, $(id).value]).concat([['dhcp', $('dhcp').checked]])));
   } catch (err) {
     return say(err.message, 'bad');

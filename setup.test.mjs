@@ -1,24 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeSetup, buildConfig, chunks, newKey } from './setup.mjs';
+import { buildConfig, chunks, newKey } from './setup.mjs';
 
-const b64url = (s) => Buffer.from(s).toString('base64url');
-const ca = '-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n';
-const blob = 'DGW1.' + b64url(JSON.stringify({ url: 'https://10.0.0.2:8781', ca, token: 'tok' }));
 const key = 'ab'.repeat(32);
-const form = { setup: blob, key, dhcp: true, name: 'gw-main', chan: '1' };
+const form = { url: ' https://10.0.0.2:8781/ ', key, dhcp: true, name: 'gw-main', chan: '1' };
 
-test('the setup string from the core', () => {
-  assert.deepEqual(decodeSetup(`  ${blob}\n`), { url: 'https://10.0.0.2:8781', ca, token: 'tok' });
-  for (const bad of ['', 'hello', 'DGW1.', 'DGW1.@@@', 'DGW2.' + blob.slice(5), 'DGW1.' + b64url('{"url":"https://a"}'),
-    'DGW1.' + b64url(JSON.stringify({ url: 'http://a', ca, token: 't' }))]) {
-    assert.throws(() => decodeSetup(bad), Error, bad);
-  }
-});
-
-test('the settings the gateway reads', () => {
+test('the settings the gateway reads: an address, no secret from the core', () => {
   assert.deepEqual(JSON.parse(buildConfig(form)),
-    { v: 2, url: 'https://10.0.0.2:8781', ca, token: 'tok', key, ip: 'dhcp', name: 'gw-main', chan: 1 });
+    { v: 2, url: 'https://10.0.0.2:8781', key, ip: 'dhcp', name: 'gw-main', chan: 1 });
   const fixed = JSON.parse(buildConfig({ ...form, dhcp: false, ip: ' 192.168.1.50 ', mask: '255.255.0.0', router: '192.168.1.1', chan: '11' }));
   assert.equal(fixed.ip, '192.168.1.50');
   assert.equal(fixed.mask, '255.255.0.0');
@@ -28,7 +17,9 @@ test('the settings the gateway reads', () => {
 });
 
 test('mistakes are caught before sending', () => {
-  for (const wrong of [{ key: 'ab' }, { key: 'zz'.repeat(32) }, { chan: '14' }, { chan: '' }, { name: 'Gw Main' }, { name: '' },
+  for (const wrong of [{ url: '' }, { url: 'http://10.0.0.2:8780' }, { url: 'https://' }, { url: 'https://a b' },
+    { url: 'https://' + 'a'.repeat(90) },
+    { key: 'ab' }, { key: 'zz'.repeat(32) }, { chan: '14' }, { chan: '' }, { name: 'Gw Main' }, { name: '' },
     { dhcp: false, ip: '10.0.0.999', mask: '255.0.0.0' }, { dhcp: false, ip: '10.0.0.9', mask: '' },
     { dhcp: false, ip: '10.0.0.9', mask: '255.0.0.0', router: 'x' }]) {
     assert.throws(() => buildConfig({ ...form, ...wrong }), Error, JSON.stringify(wrong));

@@ -9,7 +9,7 @@
   :root { color-scheme: light dark; }
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 0 auto; padding: 1rem; }
   label { display: block; margin: .8rem 0 .2rem; }
-  input[type=text], input[type=password], textarea, button { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; }
+  input[type=text], input[type=password], button { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; }
   input[type=checkbox] { margin-right: .5rem; }
   fieldset { border: 0; padding: 0; margin: 0; } fieldset:disabled { opacity: .4; }
   button { margin-top: .5rem; }
@@ -20,8 +20,8 @@
 <h1>Gateway 設定</h1>
 <p>三顆燈藍、藍、橘呼吸表示 gateway 正在等設定。用 Android 的 Chrome 開這一頁。</p>
 <form id="form" autocomplete="off">
-  <label for="setup">core 給的設定字串（DGW1.…）</label>
-  <textarea id="setup" rows="4" required></textarea>
+  <label for="url">core 網址（https://…:8781）</label>
+  <input id="url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://192.168.0.10:8781" required>
 
   <label for="key">ESP-NOW 金鑰（所有節點共用）</label>
   <input id="key" type="text" spellcheck="false" autocapitalize="off" required>
@@ -41,6 +41,7 @@
 
   <button id="send">連線並寫入</button>
 </form>
+<p>寫入後，到 core 的儀表板「設備」核可這台 gateway。</p>
 <p id="result" role="status"></p>
 <script type="module" src="page.mjs"></script>
 </body>
